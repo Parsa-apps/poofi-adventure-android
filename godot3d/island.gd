@@ -81,7 +81,12 @@ func _ready() -> void:
 	sun.light_energy = 0.72
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 35.0
-	box(self, Vector3(0,-1.3,0), Vector3(400,0.2,400), Color("#358eb6"))
+	var ocean_mesh := PlaneMesh.new()
+	ocean_mesh.size = Vector2(400,400)
+	var ocean := shape(self,ocean_mesh,Vector3(0,-0.83,0),Color("#358eb6"))
+	var ocean_mat := ShaderMaterial.new()
+	ocean_mat.shader = preload("res://ocean.gdshader")
+	ocean.material_override = ocean_mat
 	var land := CylinderMesh.new()
 	land.top_radius = 15
 	land.bottom_radius = 15
