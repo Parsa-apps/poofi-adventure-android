@@ -10,7 +10,7 @@ public static class IslandSceneBuilder {
  var g=GameObject.CreatePrimitive(type);g.name=name;if(parent)g.transform.SetParent(parent,false);g.transform.localPosition=position;g.transform.localScale=scale;g.GetComponent<Renderer>().sharedMaterial=material;if(!solid)Object.DestroyImmediate(g.GetComponent<Collider>());return g;}
  [MenuItem("Fandoqi/Create prototype scene")]
  public static void Build(){
- if(!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
+ if(!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())return;
  var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
  var grass=Mat(new Color(.35f,.7f,.36f));var sand=Mat(new Color(.93f,.77f,.49f));var water=Mat(new Color(.23f,.65f,.85f));var brown=Mat(new Color(.55f,.29f,.13f));var leaf=Mat(new Color(.22f,.53f,.25f));var gold=Mat(new Color(1,.73f,.12f));var cream=Mat(new Color(1,.86f,.65f));var dark=Mat(new Color(.13f,.08f,.06f));var roof=Mat(new Color(.79f,.24f,.2f));
  Shape(PrimitiveType.Cube,"Ocean",new Vector3(0,-1.7f,0),new Vector3(100,1,100),water,null,false);
