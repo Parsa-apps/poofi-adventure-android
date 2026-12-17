@@ -13,3 +13,6 @@ World navigation, garden color quiz, bedroom rest, reusable unlocked outfit, tou
 
 ## v0.4.0
 Memory matching game, persistent XP/levels and achievement album, blink/sleep animation, feeding reaction, scrollable world menu, named Android constants and quality-report artifacts. Verification pending.
+
+## v0.5.0 — Character integration foundation
+Optional offline character selector and bitmap renderer. The original Fandoqi artwork is intentionally NOT copied into this public repository from the private source project. Once authorized for this repository, place the original WebP at `app/src/main/assets/characters/fandoqi.webp`. Until then the selector offers Poofi and displays an availability notice. Existing progress is shared; no network access is needed. Build verification pending.
