@@ -25,3 +25,6 @@ Four sequential quests, persistent quest progress, one-time star/XP rewards, dir
 
 ## v0.7.0 — Creative world
 Private single-slot painting save/load, six colors, two brush sizes, undo for current strokes, three kitchen food choices, illustrated room backgrounds. No storage permissions or network access. v0.6.0 CI passed; v0.7.0 verification pending. Painting device UX and rotation testing remain pending.
+
+## v0.8.0 — Island explorer
+Branded welcome using original Fandoqi artwork, illustrated interactive island with six native destination buttons, accessible activity list, and three local painting slots (first slot preserves previous saved painting). v0.7.0 CI passed; v0.8.0 verification pending. Small-screen layout and painting UX require device tests.
