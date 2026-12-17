@@ -7,3 +7,6 @@ JDK 17, Gradle 8.9, Android SDK 35. Run `gradle assembleDebug testDebugUnitTest`
 
 ## Release gates
 Device testing, accessibility, original asset/name clearance, parent-gated billing, Bazaar/Myket policy review and signed release. Prototype is not store-ready.
+
+## v0.3.0
+World navigation, garden color quiz, bedroom rest, reusable unlocked outfit, touch reaction and gentle idle animation, optional sound effects, parent information/settings. CI setup changed to use runner SDK. Build verification pending.
