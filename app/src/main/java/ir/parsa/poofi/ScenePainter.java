@@ -1,0 +1,6 @@
+package ir.parsa.poofi;
+import android.graphics.*;
+public final class ScenePainter {
+ private ScenePainter(){}
+ public static void draw(Canvas c,Paint p,int room){c.save();Path clip=new Path();clip.addRoundRect(new RectF(0,0,320,280),28,28,Path.Direction.CW);c.clipPath(clip);p.setColor(room==2?0xffdcd9fa:room==1?0xffbde8fc:0xffffebce);c.drawRect(0,0,320,280,p);p.setColor(room==2?0xffaaa6d9:room==1?0xff89ca86:0xffdfb48e);c.drawRect(0,190,320,280,p);if(room==1){p.setColor(0xffffdf85);c.drawCircle(267,39,23,p);p.setColor(0xffa7d99a);c.drawOval(-40,125,195,245,p);c.drawOval(135,130,365,245,p);p.setColor(0xff986b49);c.drawRect(24,78,40,196,p);p.setColor(0xff5da96f);c.drawCircle(32,70,42,p);for(int i=0;i<5;i++){p.setColor(i%2==0?0xffffca65:0xffe88ca9);c.drawCircle(20+i*66,230,8,p);}}else{p.setColor(0xffa56d50);c.drawRoundRect(224,24,302,112,9,9,p);p.setColor(room==2?0xff635a9a:0xffa9dff0);c.drawRoundRect(230,30,296,106,5,5,p);p.setColor(0xffffe9a1);c.drawCircle(276,49,12,p);p.setColor(0xffc58b69);c.drawRect(260,30,265,106,p);c.drawRect(230,65,296,70,p);p.setColor(room==2?0xff8178ba:0xffd99d7a);c.drawRoundRect(12,145,98,204,10,10,p);p.setColor(0xfffff0de);c.drawRoundRect(18,151,47,172,6,6,p);}p.setColor(room==2?0xffc0b9e8:0xfff4d8ab);c.drawOval(56,213,264,271,p);c.restore();}
+}
