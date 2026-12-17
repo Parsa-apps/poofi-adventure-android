@@ -11,7 +11,7 @@ var jump := false
 var items := {}
 var touch_id := -1
 var touch_origin := Vector2.ZERO
-var save_path := "user://adventure_v2.cfg"
+const ProgressStore = preload("res://progress_store.gd")
 var feet: Array[Node3D] = []
 var tail: Node3D
 var joystick: Control
@@ -43,10 +43,9 @@ func ball(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> void:
 	var m := shape(parent, SphereMesh.new(), pos, color)
 	m.scale = size
 func _ready() -> void:
-	var cfg := ConfigFile.new()
-	if cfg.load(save_path) == OK:
-		collected = cfg.get_value("game", "collected", {})
-		won = cfg.get_value("game", "won", false)
+	var saved := ProgressStore.load_progress()
+	collected = saved["collected"]
+	won = saved["won"]
 	stars = collected.size()
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
@@ -245,10 +244,8 @@ func refresh() -> void:
 	elif stars >= 10:
 		status.text += " | به خانه برگرد!"
 func save_game() -> void:
-	var cfg := ConfigFile.new()
-	cfg.set_value("game","collected",collected)
-	cfg.set_value("game","won",won)
-	cfg.save(save_path)
+	if ProgressStore.save_progress(collected, won) != OK:
+		push_warning("Could not save adventure progress")
 
 func decorate_world() -> void:
 	var rng := RandomNumberGenerator.new()
