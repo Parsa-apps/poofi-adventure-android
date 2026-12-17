@@ -26,12 +26,19 @@ public static class IslandSceneBuilder {
  Shape(PrimitiveType.Sphere,"Muzzle",new Vector3(0,1.25f,.31f),new Vector3(.54f,.39f,.29f),cream,visual,false);
  for(int i=-1;i<=1;i+=2){Shape(PrimitiveType.Sphere,"Ear",new Vector3(i*.31f,1.83f,0),new Vector3(.23f,.46f,.25f),brown,visual,false);Shape(PrimitiveType.Sphere,"Eye",new Vector3(i*.22f,1.49f,.33f),new Vector3(.16f,.2f,.13f),dark,visual,false);Shape(PrimitiveType.Sphere,"Foot",new Vector3(i*.23f,.16f,.16f),new Vector3(.33f,.25f,.47f),cream,visual,false);}
  Shape(PrimitiveType.Sphere,"Tail",new Vector3(0,.96f,-.57f),new Vector3(.65f,1.35f,.65f),brown,visual,false);
+ var motion=visual.gameObject.AddComponent<MascotMotion>();motion.player=move;motion.head=visual.Find("Head");motion.tail=visual.Find("Tail");foreach(Transform child in visual){if(child.name=="Foot"){if(child.localPosition.x<0)motion.leftFoot=child;else motion.rightFoot=child;}}
  var cam=new GameObject("Camera");cam.tag="MainCamera";var camera=cam.AddComponent<Camera>();camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=RenderSettings.fogColor;cam.transform.position=new Vector3(0,8,-10);var follow=cam.AddComponent<FollowCamera>();follow.target=player.transform;
  for(int i=0;i<12;i++){float angle=i*Mathf.PI/6;var pos=new Vector3(Mathf.Cos(angle)*12,0,Mathf.Sin(angle)*12);Shape(PrimitiveType.Cylinder,"Trunk",pos+Vector3.up,new Vector3(.38f,1,.38f),brown);Shape(PrimitiveType.Sphere,"Canopy",pos+Vector3.up*2.7f,new Vector3(2.4f,2.4f,2.4f),leaf,null,false);}
  Shape(PrimitiveType.Cube,"House",new Vector3(0,1.5f,9),new Vector3(4,3,3),cream);var top=Shape(PrimitiveType.Cube,"Roof",new Vector3(0,3.3f,9),new Vector3(3.2f,3.2f,3.6f),roof);top.transform.rotation=Quaternion.Euler(0,0,45);
  var goal=new GameObject("Home return zone");goal.transform.position=new Vector3(0,1,6.5f);var box=goal.AddComponent<BoxCollider>();box.size=new Vector3(4,2,2);box.isTrigger=true;var body=goal.AddComponent<Rigidbody>();body.isKinematic=true;body.useGravity=false;goal.AddComponent<HomeGoal>().progress=session;
  for(int i=0;i<10;i++){float angle=i*Mathf.PI*2/10;var star=Shape(PrimitiveType.Sphere,"Star "+i,new Vector3(Mathf.Cos(angle)*8,1,Mathf.Sin(angle)*8),Vector3.one*.55f,gold);star.GetComponent<Collider>().isTrigger=true;var rb=star.AddComponent<Rigidbody>();rb.isKinematic=true;rb.useGravity=false;var item=star.AddComponent<Collectible>();item.progress=session;item.id=i;}
- var hud=new GameObject("HUD").AddComponent<IslandHud>();hud.player=move;hud.progress=session;
+ var gardenRoot=new GameObject("Garden");gardenRoot.transform.position=new Vector3(-5,0,3);
+ Shape(PrimitiveType.Cube,"Soil",new Vector3(0,.1f,0),new Vector3(2,.2f,2),brown,gardenRoot.transform);
+ var plant=new GameObject("Plant").transform;plant.SetParent(gardenRoot.transform,false);plant.localPosition=Vector3.up*.2f;
+ Shape(PrimitiveType.Cylinder,"Stem",new Vector3(0,.45f,0),new Vector3(.12f,.45f,.12f),leaf,plant,false);
+ Shape(PrimitiveType.Sphere,"Flower",new Vector3(0,1,0),Vector3.one*.55f,gold,plant,false);
+ var garden=gardenRoot.AddComponent<IslandGarden>();garden.player=player.transform;garden.plant=plant;garden.progress=session;
+ var hud=new GameObject("HUD").AddComponent<IslandHud>();hud.player=move;hud.progress=session;hud.garden=garden;
  if(!AssetDatabase.IsValidFolder("Assets/Scenes"))AssetDatabase.CreateFolder("Assets","Scenes");
  if(!AssetDatabase.IsValidFolder("Assets/Generated"))AssetDatabase.CreateFolder("Assets","Generated");
  Material[] materials={grass,sand,water,brown,leaf,gold,cream,dark,roof};for(int i=0;i<materials.Length;i++){string path="Assets/Generated/Color"+i+".mat";path=AssetDatabase.GenerateUniqueAssetPath(path);AssetDatabase.CreateAsset(materials[i],path);}
