@@ -92,6 +92,7 @@ func _ready() -> void:
 	floor_collision.shape = cylinder
 	floor_body.add_child(floor_collision)
 	decorate_world()
+	build_landmarks()
 	for i in range(12):
 		var angle := i * TAU / 12
 		var p := Vector3(cos(angle)*12,0,sin(angle)*12)
@@ -345,3 +346,34 @@ func interact() -> void:
 		garden_stage = mini(garden_stage+1,3)
 		garden_flower.scale = Vector3.ONE*(0.2+garden_stage*0.27)
 		save_game()
+
+func build_landmarks() -> void:
+	var water := CylinderMesh.new()
+	water.top_radius = 2.3
+	water.bottom_radius = 2.3
+	water.height = 0.06
+	var pond := shape(self,water,Vector3(6,0.045,-4),Color("#62c6cb"))
+	var mat := pond.material_override as StandardMaterial3D
+	mat.roughness = 0.22
+	mat.metallic = 0.12
+	for i in range(14):
+		var a := i*TAU/14
+		ball(self,Vector3(6+cos(a)*2.35,0.14,-4+sin(a)*2.35),Vector3(0.85,0.42,0.7),Color("#a6aaa0"))
+	for i in range(5):
+		var a := i*TAU/5
+		var lily := CylinderMesh.new()
+		lily.top_radius = 0.32
+		lily.bottom_radius = 0.32
+		lily.height = 0.035
+		shape(self,lily,Vector3(6+cos(a)*1.3,0.1,-4+sin(a)*1.3),Color("#488f62"))
+	for i in range(9):
+		var x := -7.0+i*0.48
+		box(self,Vector3(x,0.12,5),Vector3(0.44,0.24,1.65),Color("#ba8554").lightened(float(i%3)*0.06))
+	for side in [-1,1]:
+		for i in range(3):
+			box(self,Vector3(-7+i*1.9,0.52,5+side*0.85),Vector3(0.13,0.95,0.13),Color("#80543b"))
+		box(self,Vector3(-5.1,0.93,5+side*0.85),Vector3(4.0,0.12,0.12),Color("#9c6845"))
+	for i in range(5):
+		var p := Vector3(-8+i*0.85,0, -7)
+		box(self,p+Vector3.UP*0.45,Vector3(0.15,0.9,0.15),Color("#a9764b"))
+	box(self,Vector3(-6.3,0.65,-7),Vector3(3.6,0.15,0.12),Color("#d6aa73"))
