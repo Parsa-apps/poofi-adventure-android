@@ -10,3 +10,6 @@ Device testing, accessibility, original asset/name clearance, parent-gated billi
 
 ## v0.3.0
 World navigation, garden color quiz, bedroom rest, reusable unlocked outfit, touch reaction and gentle idle animation, optional sound effects, parent information/settings. CI setup changed to use runner SDK. Build verification pending.
+
+## v0.4.0
+Memory matching game, persistent XP/levels and achievement album, blink/sleep animation, feeding reaction, scrollable world menu, named Android constants and quality-report artifacts. Verification pending.
