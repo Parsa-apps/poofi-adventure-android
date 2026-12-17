@@ -64,7 +64,12 @@ jobs:
       - name: Export Android debug APK
         run: |
           mkdir -p build
-          godot --headless --path godot3d --export-debug Android "$GITHUB_WORKSPACE/build/FandoqiWorld3D.apk"
+          test -f "$HOME/.local/share/godot/export_templates/4.5.1.stable/android_debug.apk"
+          test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$HOME/.android/debug.keystore"
+          export GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey
+          export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android
+          godot --headless --verbose --path godot3d --export-debug Android "$GITHUB_WORKSPACE/build/FandoqiWorld3D.apk"
           test -s build/FandoqiWorld3D.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify build/FandoqiWorld3D.apk
       - uses: actions/upload-artifact@v4
