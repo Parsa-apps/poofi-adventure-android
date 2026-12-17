@@ -9,6 +9,7 @@ public sealed class IslandPlayer : MonoBehaviour {
  void Awake(){motor=GetComponent<CharacterController>();}
  public void InputMove(Vector2 value){touch=Vector2.ClampMagnitude(value,1);}
  public void Jump(){jump=true;}
+ public void Teleport(Vector3 position){motor.enabled=false;transform.position=position;motor.enabled=true;vertical=0;jump=false;touch=Vector2.zero;}
  void Update(){
  Vector2 keyboard=Vector2.zero;
  #if ENABLE_LEGACY_INPUT_MANAGER
