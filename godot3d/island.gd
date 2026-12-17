@@ -64,11 +64,13 @@ func _ready() -> void:
 	env.environment.background_color = Color("#b7e5f6")
 	env.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.environment.ambient_light_color = Color.WHITE
-	env.environment.ambient_light_energy = 0.42
+	env.environment.ambient_light_energy = 0.32
 	var sky := Sky.new()
 	var sky_mat := ProceduralSkyMaterial.new()
 	sky_mat.sky_top_color = Color("#589fd5")
-	sky_mat.sky_horizon_color = Color("#e5f4ed")
+	sky_mat.sky_horizon_color = Color("#c0e0ec")
+	sky_mat.ground_horizon_color = Color("#c0e0ec")
+	sky_mat.ground_bottom_color = Color("#76b8ce")
 	sky.sky_material = sky_mat
 	env.environment.sky = sky
 	env.environment.background_mode = Environment.BG_SKY
@@ -76,10 +78,10 @@ func _ready() -> void:
 	var sun := DirectionalLight3D.new()
 	add_child(sun)
 	sun.rotation_degrees = Vector3(-55, -30, 0)
-	sun.light_energy = 1.15
+	sun.light_energy = 0.72
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 35.0
-	box(self, Vector3(0,-1.3,0), Vector3(100,0.2,100), Color("#4aaad7"))
+	box(self, Vector3(0,-1.3,0), Vector3(400,0.2,400), Color("#358eb6"))
 	var land := CylinderMesh.new()
 	land.top_radius = 15
 	land.bottom_radius = 15
@@ -104,7 +106,7 @@ func _ready() -> void:
 			ball(self,p+Vector3.UP*(2.2+j*0.65),Vector3(2.8-j*0.55,1.8,2.8-j*0.55),Color("#3d8957").lightened(j*0.12))
 	box(self,Vector3(0,1.3,-9),Vector3(4,2.6,3),Color("#ffe3af"),true)
 	var roof := box_roof()
-	roof.rotation.z = PI/4
+	roof.rotation.z = 0
 	box(self,Vector3(0,0.9,-7.46),Vector3(0.85,1.8,0.12),Color("#87513c"))
 	for side in [-1,1]:
 		box(self,Vector3(side*1.3,1.5,-7.45),Vector3(0.75,0.8,0.12),Color("#67b9d1"))
@@ -170,10 +172,15 @@ func _ready() -> void:
 	status.position = Vector2(22,16)
 	status.add_theme_font_size_override("font_size",26)
 	ui.add_child(status)
+	status.add_theme_color_override("font_shadow_color",Color("#243a35"))
+	status.add_theme_constant_override("shadow_offset_x",2)
+	status.add_theme_constant_override("shadow_offset_y",2)
 	var hint := Label.new()
 	hint.text = "جزیره را بگرد و ستاره‌ها را پیدا کن"
 	hint.position = Vector2(22,55)
 	ui.add_child(hint)
+	hint.add_theme_color_override("font_shadow_color",Color("#243a35"))
+	hint.add_theme_constant_override("shadow_offset_y",2)
 	var btn := Button.new()
 	btn.text = "پرش"
 	btn.add_theme_font_size_override("font_size",25)
@@ -185,6 +192,8 @@ func _ready() -> void:
 	quest_label.position = Vector2(22,88)
 	quest_label.add_theme_font_size_override("font_size",20)
 	ui.add_child(quest_label)
+	quest_label.add_theme_color_override("font_shadow_color",Color("#243a35"))
+	quest_label.add_theme_constant_override("shadow_offset_y",2)
 	interact_button = Button.new()
 	interact_button.position = Vector2(770,340)
 	interact_button.size = Vector2(165,65)
@@ -214,9 +223,9 @@ func _ready() -> void:
 	joystick.add_child(knob)
 	refresh()
 func box_roof() -> MeshInstance3D:
-	var m := BoxMesh.new()
-	m.size = Vector3(3.2,3.2,3.5)
-	return shape(self,m,Vector3(0,2.8,-9),Color("#d56d52"))
+	var m := PrismMesh.new()
+	m.size = Vector3(4.5,1.65,3.6)
+	return shape(self,m,Vector3(0,3.35,-9),Color("#ad5141"))
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		if event.pressed and touch_id == -1 and event.position.x < get_viewport().get_visible_rect().size.x*0.5:
