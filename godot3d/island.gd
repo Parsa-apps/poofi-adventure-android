@@ -17,6 +17,12 @@ var tail: Node3D
 var joystick: Control
 var knob: Panel
 var clock := 0.0
+var poofi: Node3D
+var quest_label: Label
+var interact_button: Button
+var greeted := false
+var garden_stage := 0
+var garden_flower: Node3D
 func shape(parent: Node3D, mesh: Mesh, pos: Vector3, color: Color) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	m.mesh = mesh
@@ -138,6 +144,8 @@ func _ready() -> void:
 		token.radius = 0.28
 		token.height = 0.56
 		items[i] = shape(self,token,Vector3(cos(a)*8,0.8,sin(a)*8),Color("#ffd34d"))
+	build_companion()
+	build_garden()
 	camera = Camera3D.new()
 	add_child(camera)
 	camera.position = player.position+Vector3(0,3.8,6.8)
@@ -159,6 +167,16 @@ func _ready() -> void:
 	btn.size = Vector2(145,90)
 	btn.button_down.connect(func(): jump = true)
 	ui.add_child(btn)
+	quest_label = Label.new()
+	quest_label.position = Vector2(22,88)
+	quest_label.add_theme_font_size_override("font_size",20)
+	ui.add_child(quest_label)
+	interact_button = Button.new()
+	interact_button.position = Vector2(770,340)
+	interact_button.size = Vector2(165,65)
+	interact_button.add_theme_font_size_override("font_size",22)
+	interact_button.pressed.connect(interact)
+	ui.add_child(interact_button)
 	joystick = Control.new()
 	joystick.position = Vector2(100,420)
 	joystick.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -197,6 +215,7 @@ func _input(event: InputEvent) -> void:
 		move = ((event.position-touch_origin)/70.0).limit_length()
 func _physics_process(delta: float) -> void:
 	clock += delta
+	update_interactions(delta)
 	knob.position = move*38-Vector2(24,24)
 	var axis := move
 	axis.x += float(Input.is_physical_key_pressed(KEY_D))-float(Input.is_physical_key_pressed(KEY_A))
@@ -272,3 +291,51 @@ func decorate_world() -> void:
 				var t := j*TAU/4
 				ball(self,p+Vector3(cos(t)*0.13,0.22,sin(t)*0.13),Vector3(0.22,0.12,0.22),hue)
 			ball(self,p+Vector3.UP*0.25,Vector3(0.14,0.12,0.14),Color("#ffcc55"))
+
+func build_companion() -> void:
+	poofi = Node3D.new()
+	add_child(poofi)
+	poofi.position = Vector3(3,0.55,2)
+	var orange := Color("#eaa36b")
+	ball(poofi,Vector3.ZERO,Vector3(0.85,0.9,0.75),orange)
+	ball(poofi,Vector3(0,0.62,0),Vector3(0.9,0.8,0.8),orange)
+	ball(poofi,Vector3(0,0.48,-0.36),Vector3(0.5,0.35,0.22),Color("#fff0d6"))
+	for side in [-1,1]:
+		ball(poofi,Vector3(side*0.24,1.22,0),Vector3(0.25,0.85,0.22),orange)
+		ball(poofi,Vector3(side*0.24,1.22,-0.09),Vector3(0.13,0.62,0.08),Color("#e79a9b"))
+		ball(poofi,Vector3(side*0.2,0.72,-0.35),Vector3(0.16,0.22,0.12),Color("#30262b"))
+		ball(poofi,Vector3(side*0.25,-0.38,-0.12),Vector3(0.35,0.25,0.48),orange)
+func build_garden() -> void:
+	box(self,Vector3(-4,0.08,-4),Vector3(2.4,0.16,2.4),Color("#8c5c3c"))
+	garden_flower = Node3D.new()
+	add_child(garden_flower)
+	garden_flower.position = Vector3(-4,0.16,-4)
+	box(garden_flower,Vector3(0,0.55,0),Vector3(0.12,1.1,0.12),Color("#4c9d58"))
+	for i in range(6):
+		var a := i*TAU/6
+		ball(garden_flower,Vector3(cos(a)*0.3,1.12,sin(a)*0.3),Vector3(0.42,0.24,0.42),Color("#f4a8c4"))
+	ball(garden_flower,Vector3(0,1.18,0),Vector3(0.4,0.3,0.4),Color("#ffd35b"))
+	garden_flower.scale = Vector3.ONE*0.2
+func update_interactions(delta: float) -> void:
+	if not is_instance_valid(interact_button):
+		return
+	var near_friend := player.position.distance_to(poofi.position)<2.5
+	var near_garden := player.position.distance_to(Vector3(-4,0.8,-4))<2.6
+	interact_button.visible = near_friend or near_garden
+	interact_button.text = "سلام پوفی" if near_friend else "آبیاری"
+	poofi.position.y = 0.55+sin(clock*3)*0.06
+	var target := Vector3(player.position.x,poofi.position.y,player.position.z)
+	if near_friend and poofi.position.distance_to(target)>0.1:
+		poofi.rotation.y = lerp_angle(poofi.rotation.y,atan2(poofi.position.x-target.x,poofi.position.z-target.z),minf(delta*5,1))
+	if not greeted:
+		quest_label.text = "ماموریت: پوفی را پیدا کن"
+	elif garden_stage<3:
+		quest_label.text = "ماموریت: گل باغچه را آبیاری کن (%d/3)" % garden_stage
+	else:
+		quest_label.text = "ماموریت: ستاره‌ها را جمع کن و به خانه برگرد"
+func interact() -> void:
+	if player.position.distance_to(poofi.position)<2.5:
+		greeted = true
+	elif player.position.distance_to(Vector3(-4,0.8,-4))<2.6:
+		garden_stage = mini(garden_stage+1,3)
+		garden_flower.scale = Vector3.ONE*(0.2+garden_stage*0.27)
