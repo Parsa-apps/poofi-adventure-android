@@ -13,6 +13,9 @@ var touch_id := -1
 var touch_origin := Vector2.ZERO
 const ProgressStore = preload("res://progress_store.gd")
 var feet: Array[Node3D] = []
+var arms: Array[Node3D] = []
+var ears: Array[Node3D] = []
+var speed_blend := 0.0
 var tail: Node3D
 var joystick: Control
 var knob: Panel
@@ -129,11 +132,19 @@ func _ready() -> void:
 	ball(avatar,Vector3(0,-0.05,-0.29),Vector3(0.55,0.7,0.25),Color("#ffe2b7"))
 	ball(avatar,Vector3(0,0.52,-0.53),Vector3(0.15,0.12,0.13),Color("#49302a"))
 	for side in [-1,1]:
-		ball(avatar,Vector3(side*0.32,1.05,0),Vector3(0.25,0.48,0.25),brown)
+		var ear := Node3D.new()
+		avatar.add_child(ear)
+		ear.position = Vector3(side*0.32,1.05,0)
+		ball(ear,Vector3.ZERO,Vector3(0.25,0.48,0.25),brown)
+		ears.append(ear)
 		ball(avatar,Vector3(side*0.22,0.76,-0.36),Vector3(0.22,0.28,0.16),Color("#29202a"))
 		ball(avatar,Vector3(side*0.22-0.035,0.82,-0.43),Vector3(0.065,0.065,0.045),Color.WHITE)
-		ball(avatar,Vector3(side*0.32,1.05,-0.12),Vector3(0.13,0.3,0.08),Color("#e9a29a"))
-		ball(avatar,Vector3(side*0.45,0,-0.03),Vector3(0.25,0.55,0.28),brown)
+		ball(ear,Vector3(0,0,-0.12),Vector3(0.13,0.3,0.08),Color("#e9a29a"))
+		var arm := Node3D.new()
+		avatar.add_child(arm)
+		arm.position = Vector3(side*0.38,0.12,0)
+		ball(arm,Vector3(side*0.07,-0.18,-0.03),Vector3(0.25,0.55,0.28),brown)
+		arms.append(arm)
 		var foot := Node3D.new()
 		avatar.add_child(foot)
 		foot.position = Vector3(side*0.23,-0.55,0)
@@ -224,8 +235,9 @@ func _physics_process(delta: float) -> void:
 	axis.x += float(Input.is_physical_key_pressed(KEY_D))-float(Input.is_physical_key_pressed(KEY_A))
 	axis.y += float(Input.is_physical_key_pressed(KEY_S))-float(Input.is_physical_key_pressed(KEY_W))
 	axis = axis.limit_length()
-	player.velocity.x = axis.x*4
-	player.velocity.z = axis.y*4
+	player.velocity.x = move_toward(player.velocity.x,axis.x*4.5,delta*18)
+	player.velocity.z = move_toward(player.velocity.z,axis.y*4.5,delta*18)
+	speed_blend = move_toward(speed_blend,axis.length(),delta*5)
 	if not player.is_on_floor():
 		player.velocity.y -= 20*delta
 	elif jump or Input.is_physical_key_pressed(KEY_SPACE):
@@ -234,10 +246,17 @@ func _physics_process(delta: float) -> void:
 	player.move_and_slide()
 	if axis.length() > 0.05:
 		avatar.rotation.y = lerp_angle(avatar.rotation.y,atan2(-axis.x,-axis.y),minf(delta*10,1))
-	avatar.position.y = absf(sin(clock*10))*0.09*axis.length()
+	avatar.position.y = absf(sin(clock*10))*0.09*speed_blend
+	avatar.rotation.z = lerpf(avatar.rotation.z,-axis.x*0.09,delta*6)
 	for i in range(feet.size()):
-		feet[i].rotation.x = sin(clock*12+i*PI)*0.65*axis.length()
+		feet[i].rotation.x = sin(clock*12+i*PI)*0.65*speed_blend
+		arms[i].rotation.x = -feet[i].rotation.x*0.75
+		ears[i].rotation.x = sin(clock*12+i*PI)*0.1*speed_blend
+		if not player.is_on_floor():
+			feet[i].rotation.x = -0.35
+			arms[i].rotation.x = -0.5
 	tail.rotation.z = sin(clock*4)*0.13
+	tail.rotation.x = lerpf(tail.rotation.x,-speed_blend*0.25,delta*5)
 	for id in items.keys():
 		var token: MeshInstance3D = items[id]
 		token.position.y = 0.85+sin(clock*2+float(id))*0.12
