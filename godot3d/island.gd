@@ -98,15 +98,15 @@ func _ready() -> void:
 	floor_body.add_child(floor_collision)
 	decorate_world()
 	build_landmarks()
-	for i in range(12):
-		var angle := i * TAU / 12
-		var p := Vector3(cos(angle)*12,0,sin(angle)*12)
-		box(self,p+Vector3.UP,Vector3(0.5,2,0.5),Color("#98613d"),true)
-		for j in range(3):
-			ball(self,p+Vector3.UP*(2.2+j*0.65),Vector3(2.8-j*0.55,1.8,2.8-j*0.55),Color("#3d8957").lightened(j*0.12))
+	for i in range(16):
+		var angle := i * TAU / 16
+		var radius := 11.0+sin(i*2.7)*1.8
+		var p := Vector3(cos(angle)*radius,0,sin(angle)*radius)
+		build_tree(p,i)
 	box(self,Vector3(0,1.3,-9),Vector3(4,2.6,3),Color("#ffe3af"),true)
 	var roof := box_roof()
 	roof.rotation.z = 0
+	build_cottage_details()
 	box(self,Vector3(0,0.9,-7.46),Vector3(0.85,1.8,0.12),Color("#87513c"))
 	for side in [-1,1]:
 		box(self,Vector3(side*1.3,1.5,-7.45),Vector3(0.75,0.8,0.12),Color("#67b9d1"))
@@ -405,3 +405,38 @@ func build_landmarks() -> void:
 		var p := Vector3(-8+i*0.85,0, -7)
 		box(self,p+Vector3.UP*0.45,Vector3(0.15,0.9,0.15),Color("#a9764b"))
 	box(self,Vector3(-6.3,0.65,-7),Vector3(3.6,0.15,0.12),Color("#d6aa73"))
+
+func build_tree(p: Vector3, index: int) -> void:
+	var h := 2.0+sin(index*1.7)*0.45
+	var trunk := CylinderMesh.new()
+	trunk.top_radius = 0.15
+	trunk.bottom_radius = 0.35
+	trunk.height = h
+	shape(self,trunk,p+Vector3.UP*h*0.5,Color("#80533b"))
+	var collider := StaticBody3D.new()
+	add_child(collider)
+	collider.position = p+Vector3.UP*h*0.5
+	var cs := CollisionShape3D.new()
+	var cylinder := CylinderShape3D.new()
+	cylinder.radius = 0.3
+	cylinder.height = h
+	cs.shape = cylinder
+	collider.add_child(cs)
+	var palette: Array[Color] = [Color("#387c50"),Color("#649747"),Color("#3b9478")]
+	var tint := palette[index%3]
+	for j in range(5):
+		var a := j*TAU/5+index
+		var offset := Vector3(cos(a)*0.72,h+0.35+sin(j*2.1)*0.28,sin(a)*0.72)
+		ball(self,p+offset,Vector3(1.75,1.6,1.75),tint.lightened(j*0.035))
+	ball(self,p+Vector3.UP*(h+1.05),Vector3(2.1,1.65,2.0),tint.lightened(0.14))
+func build_cottage_details() -> void:
+	box(self,Vector3(1.25,4.0,-9.6),Vector3(0.52,1.35,0.55),Color("#995d4c"))
+	box(self,Vector3(1.25,4.7,-9.6),Vector3(0.68,0.18,0.7),Color("#70483e"))
+	for side in [-1,1]:
+		var x := side*1.3
+		box(self,Vector3(x,1.5,-7.34),Vector3(0.84,0.1,0.13),Color("#fff0cf"))
+		box(self,Vector3(x,1.02,-7.26),Vector3(0.98,0.24,0.36),Color("#995f3e"))
+		for j in range(3):
+			ball(self,Vector3(x+(j-1)*0.25,1.22,-7.19),Vector3(0.23,0.25,0.23),Color("#e995ae"))
+	box(self,Vector3(0,0.12,-7.05),Vector3(1.4,0.24,0.75),Color("#c4a283"))
+	ball(self,Vector3(0.3,0.92,-7.35),Vector3(0.1,0.1,0.1),Color("#e9b957"))
