@@ -7,3 +7,6 @@ Procedural foot and tail animation, head bob, garden with three persistent growt
 
 ## Prototype update 3
 Open-roof house with furniture and enter/exit interaction, procedural Poofi companion with greeting, four-minute day/night lighting cycle. Regenerate the scene in Unity. Editor and device verification still pending. No rigged assets or Persian UI yet.
+
+## Android CI
+Manually run Unity 3D Android in Actions after configuring the Unity Personal license secrets UNITY_LICENSE, UNITY_EMAIL and UNITY_PASSWORD via GitHub Settings. See https://game.ci/docs/github/activation/. Do not commit credentials. The build regenerates the prototype scene and uploads APK output. Unity build is unverified until the first successful workflow. Legacy Android CI is independent.
