@@ -16,3 +16,6 @@ No phase is complete solely because CI passes.
 ## Status
 Phase 1 started. Prototype APK previously built and user tested. Visual pass committed but not yet accepted. All other gates pending.
 Release signing requires owner-controlled persistent key; debug signing is not release signing.
+
+## Development policy
+Routine implementation, art direction, refactoring and debug builds proceed without per-phase owner approval. Preserve existing projects and verify CI before handing off builds. Owner review is required for commercial publication, spending, or release signing credentials. Report incomplete acceptance gates honestly.
