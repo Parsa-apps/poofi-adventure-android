@@ -16,3 +16,6 @@ Memory matching game, persistent XP/levels and achievement album, blink/sleep an
 
 ## v0.5.0 — Character integration foundation
 Optional offline character selector and bitmap renderer. The original Fandoqi artwork is intentionally NOT copied into this public repository from the private source project. Once authorized for this repository, place the original WebP at `app/src/main/assets/characters/fandoqi.webp`. Until then the selector offers Poofi and displays an availability notice. Existing progress is shared; no network access is needed. Build verification pending.
+
+## Original character integration
+Owner authorized copying the original squirrel WebP into this public repository. Asset blob matches source exactly. Fandoqi is the default for new players, while existing character selection is retained. The source project remains private. Fandoqi-specific outfit rendering and device testing remain pending.
