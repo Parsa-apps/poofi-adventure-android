@@ -22,3 +22,6 @@ Owner authorized copying the original squirrel WebP into this public repository.
 
 ## v0.6.0 — Treasure adventure
 Four sequential quests, persistent quest progress, one-time star/XP rewards, direct navigation to activities and explicit Poofi-only outfit purchase. Version 0.5.0 CI passed; 0.6.0 verification pending.
+
+## v0.7.0 — Creative world
+Private single-slot painting save/load, six colors, two brush sizes, undo for current strokes, three kitchen food choices, illustrated room backgrounds. No storage permissions or network access. v0.6.0 CI passed; v0.7.0 verification pending. Painting device UX and rotation testing remain pending.
