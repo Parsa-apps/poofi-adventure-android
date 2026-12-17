@@ -19,3 +19,6 @@ Optional offline character selector and bitmap renderer. The original Fandoqi ar
 
 ## Original character integration
 Owner authorized copying the original squirrel WebP into this public repository. Asset blob matches source exactly. Fandoqi is the default for new players, while existing character selection is retained. The source project remains private. Fandoqi-specific outfit rendering and device testing remain pending.
+
+## v0.6.0 — Treasure adventure
+Four sequential quests, persistent quest progress, one-time star/XP rewards, direct navigation to activities and explicit Poofi-only outfit purchase. Version 0.5.0 CI passed; 0.6.0 verification pending.
