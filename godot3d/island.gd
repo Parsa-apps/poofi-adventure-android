@@ -52,6 +52,8 @@ func _ready() -> void:
 	var saved := ProgressStore.load_progress()
 	collected = saved["collected"]
 	won = saved["won"]
+	greeted = saved["greeted"]
+	garden_stage = saved["garden_stage"]
 	stars = collected.size()
 	var env := WorldEnvironment.new()
 	env.environment = Environment.new()
@@ -250,7 +252,7 @@ func _physics_process(delta: float) -> void:
 			stars = collected.size()
 			save_game()
 			refresh()
-	if not won and stars >= 10 and player.position.distance_to(Vector3(0,1,-6.8)) < 2:
+	if not won and greeted and garden_stage == 3 and stars >= 10 and player.position.distance_to(Vector3(0,1,-6.8)) < 2:
 		won = true
 		save_game()
 		refresh()
@@ -263,7 +265,7 @@ func refresh() -> void:
 	elif stars >= 10:
 		status.text += " | به خانه برگرد!"
 func save_game() -> void:
-	if ProgressStore.save_progress(collected, won) != OK:
+	if ProgressStore.save_progress(collected, won, greeted, garden_stage) != OK:
 		push_warning("Could not save adventure progress")
 
 func decorate_world() -> void:
@@ -315,7 +317,7 @@ func build_garden() -> void:
 		var a := i*TAU/6
 		ball(garden_flower,Vector3(cos(a)*0.3,1.12,sin(a)*0.3),Vector3(0.42,0.24,0.42),Color("#f4a8c4"))
 	ball(garden_flower,Vector3(0,1.18,0),Vector3(0.4,0.3,0.4),Color("#ffd35b"))
-	garden_flower.scale = Vector3.ONE*0.2
+	garden_flower.scale = Vector3.ONE*(0.2+garden_stage*0.27)
 func update_interactions(delta: float) -> void:
 	if not is_instance_valid(interact_button):
 		return
@@ -327,7 +329,9 @@ func update_interactions(delta: float) -> void:
 	var target := Vector3(player.position.x,poofi.position.y,player.position.z)
 	if near_friend and poofi.position.distance_to(target)>0.1:
 		poofi.rotation.y = lerp_angle(poofi.rotation.y,atan2(poofi.position.x-target.x,poofi.position.z-target.z),minf(delta*5,1))
-	if not greeted:
+	if won:
+		quest_label.text = "آفرین! ماجراجویی جزیره کامل شد"
+	elif not greeted:
 		quest_label.text = "ماموریت: پوفی را پیدا کن"
 	elif garden_stage<3:
 		quest_label.text = "ماموریت: گل باغچه را آبیاری کن (%d/3)" % garden_stage
@@ -336,6 +340,8 @@ func update_interactions(delta: float) -> void:
 func interact() -> void:
 	if player.position.distance_to(poofi.position)<2.5:
 		greeted = true
+		save_game()
 	elif player.position.distance_to(Vector3(-4,0.8,-4))<2.6:
 		garden_stage = mini(garden_stage+1,3)
 		garden_flower.scale = Vector3.ONE*(0.2+garden_stage*0.27)
+		save_game()
