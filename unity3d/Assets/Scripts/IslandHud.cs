@@ -1,7 +1,7 @@
 using UnityEngine;
 namespace Fandoqi.World {
 public sealed class IslandHud:MonoBehaviour{
- public IslandPlayer player; public IslandProgress progress; public IslandGarden garden;
+ public IslandPlayer player; public IslandProgress progress; public IslandGarden garden; public IslandHome home; public PoofiFriend friend;
  Vector2 center; int finger=-1; Vector2 axis;
  void Update(){
  float size=Mathf.Min(Screen.width,Screen.height)*.24f;center=new Vector2(size*.8f,size*.8f);
@@ -20,6 +20,9 @@ public sealed class IslandHud:MonoBehaviour{
  GUI.Box(new Rect(center.x+axis.x*s*.35f-s*.18f,Screen.height-center.y-axis.y*s*.35f-s*.18f,s*.36f,s*.36f),"");
  if(garden && garden.Nearby && garden.Stage<3 && GUI.Button(new Rect(Screen.width-s*2.5f,Screen.height-s*1.1f,s*1.3f,s*.7f),"Water"))garden.Tend();
  if(garden && garden.Nearby && garden.Stage==3)GUI.Label(new Rect(Screen.width*.4f,s*.75f,Screen.width*.6f,s*.3f),"Garden complete!");
+ if(home && (home.Nearby||home.Inside) && GUI.Button(new Rect(Screen.width-s*2.5f,Screen.height-s*2f,s*1.3f,s*.7f),home.Inside?"Exit":"Enter"))home.Toggle();
+ if(friend && friend.Nearby && GUI.Button(new Rect(Screen.width-s*4f,Screen.height-s*1.1f,s*1.3f,s*.7f),"Say hi"))friend.Greet();
+ if(friend && friend.Greeting)GUI.Label(new Rect(24,s*.8f,Screen.width*.6f,s*.3f),"Poofi: Welcome, friend!");
  if(GUI.Button(new Rect(Screen.width-s*1.1f,Screen.height-s*1.1f,s*.9f,s*.7f),"Jump"))player.Jump();
  }
 }
